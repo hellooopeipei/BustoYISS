@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eaf4ff" />
+  <title>School Bus</title>
+  <style>
+:root {
+  --bg: #eaf4ff;
+  --bg-warm: #fff6ea;
+  --card: #ffffff;
+  --ink: #102033;
+  --muted: #4a5d73;
+  --line: #d5e4f2;
+  --bus3: #0b7a45;
+  --bus3-deep: #086338;
+  --bus3-soft: #e5f8ee;
+  --bus34: #e24b12;
+  --bus34-deep: #c2410c;
+  --bus34-soft: #fff1e8;
+  --blue: #1d4ed8;
+  --blue-soft: #e8f0ff;
+  --soon: #0f6ad6;
+  --warn: #9a3412;
+  --warn-bg: #fff4e5;
+  --alert: #9f1239;
+  --alert-bg: #fff1f2;
+  --shadow: 0 12px 28px rgba(16, 32, 51, 0.08);
+  --radius: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #d9ecff 0%, transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, #ffe8cc 0%, transparent 50%),
+    linear-gradient(180deg, var(--bg) 0%, #f7fbff 42%, var(--bg-warm) 100%);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+}
+
+.app-shell {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -16px 16px;
+  padding: 12px 16px 12px;
+  background: #eaf4ff;
+  border-bottom: 1px solid #d5e4f2;
+  box-shadow: 0 10px 18px rgba(234, 244, 255, 0.95);
+}
+
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+
+.now-clock {
+  color: var(--blue);
+  font-size: 1.05rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.direction-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 6px;
+  background: #ffffff;
+  border: 2px solid #d7e6f5;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.direction-toggle button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.08rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.direction-toggle button.active {
+  background: var(--blue);
+  color: #fff;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.refresh-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #c9daf0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.7;
+}
+
+.banner,
+.loading-note {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.banner.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.banner.warn,
+.loading-note {
+  background: var(--blue-soft);
+  color: #1e3a8a;
+}
+
+.trip {
+  display: grid;
+  gap: 16px;
+}
+
+.step-card,
+.option-card,
+.callout {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.step-card {
+  padding: 18px 16px 16px;
+  border: 2px solid #e4eef8;
+}
+
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.step-label span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.step-label h2 {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.step-help,
+.cross-note {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.cross-note {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff7d6;
+  color: #854d0e;
+  font-weight: 800;
+}
+
+.stop-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stop-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #102033;
+  color: #fff;
+  font-family: ui-monospace, monospace;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.stop-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stop-road {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.option-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 2px solid #e7eef6;
+  box-shadow: none;
+}
+
+.option-card.main {
+  border-color: #93c5fd;
+  background: #f7fbff;
+  box-shadow: 0 10px 22px rgba(29, 78, 216, 0.08);
+}
+
+.option-card.alt {
+  background: #fbfdff;
+}
+
+.option-kicker {
+  margin-bottom: 10px;
+  color: var(--blue);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.option-card.alt .option-kicker {
+  color: var(--muted);
+}
+
+.stop-clue {
+  margin: -2px 0 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff7d6;
+  color: #854d0e;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.stop-clue.warn {
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.service-board {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+.service-board.bus-3 {
+  background: var(--bus3-soft);
+}
+
+.service-board.bus-34 {
+  background: var(--bus34-soft);
+}
+
+.service-board.highlight {
+  padding: 14px 12px;
+}
+
+.service-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bus-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  box-shadow: 0 6px 0 rgba(16, 32, 51, 0.12);
+}
+
+.bus-badge.bus-3 {
+  background: var(--bus3);
+}
+
+.bus-badge.bus-34 {
+  background: var(--bus34);
+}
+
+.bus-badge.size-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+
+.bus-badge.size-md {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  font-size: 1.45rem;
+}
+
+.bus-badge.size-lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 1.8rem;
+}
+
+.service-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.service-dest {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.arrival-list {
+  display: grid;
+  gap: 8px;
+}
+
+.arrival-row {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) 1fr;
+  grid-template-areas:
+    "count clock"
+    "meta meta";
+  gap: 2px 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.arrival-row.featured {
+  padding: 12px;
+  background: #fff;
+}
+
+.arrival-row strong {
+  grid-area: count;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.arrival-row.featured strong {
+  font-size: 2.15rem;
+  line-height: 1;
+}
+
+.arrival-row.soon strong {
+  color: var(--soon);
+}
+
+.arrival-row .clock {
+  grid-area: clock;
+  align-self: center;
+  justify-self: end;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.arrival-row.featured .clock {
+  font-size: 1.15rem;
+}
+
+.arrival-row .meta,
+.arrival-row.empty span {
+  grid-area: meta;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.inline-error {
+  color: #991b1b;
+  font-weight: 800;
+}
+
+.callout {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid transparent;
+}
+
+.callout.calm {
+  background: #f3fbf6;
+  border-color: #b7e4c7;
+}
+
+.callout.alert {
+  background: var(--alert-bg);
+  border-color: #fecdd3;
+}
+
+.callout-title {
+  margin-bottom: 6px;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.callout.calm .callout-title {
+  color: var(--bus3-deep);
+}
+
+.callout.alert .callout-title {
+  color: var(--alert);
+}
+
+.callout p {
+  line-height: 1.45;
+}
+
+.callout .stop-heading {
+  margin-top: 12px;
+}
+
+.footnote {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+@media (min-width: 720px) {
+  .app-shell {
+    padding-top: 28px;
+  }
+
+  h1 {
+    font-size: 2.3rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <div>
+          <p class="eyebrow">Pasir Ris ↔ Yusof Ishak Sec</p>
+          <h1>School Bus</h1>
+        </div>
+        <p class="now-clock" id="now-clock" aria-live="polite"></p>
+      </div>
+      <div class="direction-toggle" role="tablist" aria-label="Trip direction">
+        <button type="button" role="tab" id="tab-school">To School</button>
+        <button type="button" role="tab" id="tab-home">Coming Home</button>
+      </div>
+      <div class="status-row">
+        <p id="updated">Loading live times…</p>
+        <button type="button" class="refresh-btn" id="refresh">Refresh</button>
+      </div>
+    </header>
+    <p class="banner error" id="error" hidden></p>
+    <p class="banner warn" id="warn" hidden>Some stops could not load. The rest are still live.</p>
+    <main id="trip"></main>
+    <footer class="footnote">Live times from LTA via BusRouter. Times refresh every 30 seconds.</footer>
+  </div>
+  <script>
+    const STOPS = {
+      "77321": { name: "Pasir Ris Int/Polyclinic", road: "Pasir Ris Dr 8" },
+      "65191": { name: "Bef Punggol Rd", road: "TPE" },
+      "65071": { name: "Blk 203A / Opp Blk 103A", road: "Punggol Rd" },
+      "65441": { name: "Opp Blk 315B", road: "Sumang Walk" },
+      "65449": { name: "Blk 315B", road: "Sumang Walk" },
+      "65079": { name: "Blk 102C", road: "Punggol Rd" },
+      "65199": { name: "Aft Punggol Rd", road: "TPE" },
+      "77379": { name: "Blk 586", road: "Pasir Ris Dr 8" }
+    };
+    const ALL = Object.keys(STOPS);
+    const API = "https://arrivelah2.busrouter.sg/?id=";
+    const REFRESH_MS = 30000;
+
+    let direction = defaultDirection();
+    let manual = false;
+    let stops = {};
+    let nowMs = Date.now();
+    let updatedAt = null;
+    let loading = true;
+    let refreshing = false;
+    let error = null;
+
+    function defaultDirection(now = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Singapore",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23"
+      }).formatToParts(now);
+      const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+      const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+      return hour > 12 || (hour === 12 && minute >= 30) ? "home" : "school";
+    }
+
+    function formatClock(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "—";
+      return new Intl.DateTimeFormat("en-SG", {
+        timeZone: "Asia/Singapore",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(date);
+    }
+
+    function formatUpdated(date) {
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Singapore",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      }).format(date);
+    }
+
+    function formatNowClock(date) {
+      return new Intl.DateTimeFormat("en-SG", {
+        timeZone: "Asia/Singapore",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(date);
+    }
+
+    function countdownLabel(iso) {
+      if (!iso) return "—";
+      const arrival = new Date(iso).getTime();
+      if (Number.isNaN(arrival)) return "—";
+      const minutes = (arrival - nowMs) / 60000;
+      if (minutes <= 1) return "Arr now";
+      return Math.round(minutes) + " min";
+    }
+
+    function isArrivingSoon(iso) {
+      if (!iso) return false;
+      const arrival = new Date(iso).getTime();
+      if (Number.isNaN(arrival)) return false;
+      return arrival - nowMs <= 60000;
+    }
+
+    function busTypeLabel(type) {
+      if (!type) return null;
+      if (type === "DD") return "Double decker";
+      if (type === "BD") return "Bendy";
+      if (type === "SD") return "Single deck";
+      return type;
+    }
+
+    function loadLabel(load) {
+      if (!load) return null;
+      if (load === "SEA") return "Seats free";
+      if (load === "SDA") return "Standing";
+      if (load === "LSD") return "Crowded";
+      return load;
+    }
+
+    function text(value) {
+      return typeof value === "string" && value.trim() ? value.trim() : null;
+    }
+
+    function normalizeArrival(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const time = text(raw.time);
+      if (!time) return null;
+      return {
+        time,
+        monitored: raw.monitored === 1,
+        type: text(raw.type),
+        load: text(raw.load)
+      };
+    }
+
+    function normalizeStop(raw) {
+      const services = {};
+      for (const service of raw.services || []) {
+        const no = text(service.no);
+        if (!no) continue;
+        const arrivals = [service.next, service.next2, service.next3]
+          .map(normalizeArrival)
+          .filter(Boolean)
+          .slice(0, 3);
+        services[no] = { no, arrivals };
+      }
+      return { ok: true, services };
+    }
+
+    async function fetchStop(code) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(API + encodeURIComponent(code), {
+          signal: controller.signal,
+          cache: "no-store",
+          headers: { Accept: "application/json" }
+        });
+        if (!response.ok) throw new Error("bad status");
+        return normalizeStop(await response.json());
+      } catch (err) {
+        return { ok: false, error: "Times unavailable", services: {} };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function esc(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function arrivalRow(arrival, featured) {
+      if (!arrival || !arrival.time) {
+        return '<div class="arrival-row ' + (featured ? "featured " : "") + 'empty"><strong>—</strong><span>No timing</span></div>';
+      }
+      const soon = isArrivingSoon(arrival.time);
+      const extras = [
+        arrival.monitored ? "Live" : "Scheduled",
+        busTypeLabel(arrival.type),
+        loadLabel(arrival.load)
+      ].filter(Boolean);
+      return '<div class="arrival-row ' + (featured ? "featured " : "") + (soon ? "soon" : "") + '">' +
+        "<strong>" + esc(countdownLabel(arrival.time)) + "</strong>" +
+        '<span class="clock">' + esc(formatClock(arrival.time)) + "</span>" +
+        '<span class="meta">' + esc(extras.join(" · ")) + "</span>" +
+        "</div>";
+    }
+
+    function serviceBoard(no, destination, code) {
+      const stop = stops[code];
+      const arrivals = stop?.services?.[no]?.arrivals || [];
+      const slots = [arrivals[0], arrivals[1], arrivals[2]];
+      let body;
+      if (stop && !stop.ok) {
+        body = '<p class="inline-error">' + esc(stop.error || "Times unavailable") + "</p>";
+      } else {
+        body = '<div class="arrival-list">' + slots.map((a, i) => arrivalRow(a, i === 0)).join("") + "</div>";
+      }
+      return '<div class="service-board bus-' + no + ' highlight">' +
+        '<div class="service-head">' +
+          '<span class="bus-badge bus-' + no + ' size-lg" aria-label="Bus ' + no + '">' + no + "</span>" +
+          "<div><p class=\"service-title\">Bus " + no + "</p>" +
+          '<p class="service-dest">' + esc(destination) + "</p></div>" +
+        "</div>" + body + "</div>";
+    }
+
+    function stopHeading(code, hint) {
+      const stop = STOPS[code];
+      return '<div class="stop-heading"><span class="stop-code">' + code + "</span><div>" +
+        '<p class="stop-name">' + esc(stop.name) + "</p>" +
+        '<p class="stop-road">' + esc(stop.road) + (hint ? " · " + esc(hint) : "") + "</p>" +
+        "</div></div>";
+    }
+
+    function schoolTrip() {
+      return '<div class="trip">' +
+        (loading ? '<p class="loading-note">Getting the next buses…</p>' : "") +
+        '<section class="step-card"><div class="step-label"><span>Step 1</span><h2>Get on here</h2></div>' +
+          stopHeading("77321", "Board Bus 3 towards Punggol Int") +
+          serviceBoard("3", "Towards Punggol Int", "77321") +
+        "</section>" +
+        '<section class="step-card"><div class="step-label"><span>Step 2</span><h2>Change bus here (same stop!)</h2></div>' +
+          '<p class="step-help">Stay on Bus 3, then get off and wait at the same stop for Bus 34. No road crossing.</p>' +
+          '<article class="option-card main"><p class="option-kicker">Main pick · Recommended</p>' +
+            stopHeading("65191", "9 stops on Bus 3, then 6 stops on Bus 34") +
+            '<p class="stop-clue">Look for the very long, unique bus stop right after the expressway. Super easy to recognise!</p>' +
+            serviceBoard("34", "Towards Punggol Coast Int", "65191") +
+          "</article>" +
+          '<article class="option-card alt"><p class="option-kicker">Alternative · 1 stop later</p>' +
+            stopHeading("65071", "10 stops on Bus 3, then 5 stops on Bus 34") +
+            serviceBoard("34", "Towards Punggol Coast Int", "65071") +
+          "</article>" +
+        "</section>" +
+        '<section class="step-card"><div class="step-label"><span>Step 3</span><h2>Get off here</h2></div>' +
+          stopHeading("65441", "Opposite the school") +
+          '<p class="cross-note">Cross Sumang Walk to reach Yusof Ishak Secondary School.</p>' +
+          serviceBoard("34", "Bus 34 arriving at school", "65441") +
+        "</section></div>";
+    }
+
+    function homeTrip() {
+      return '<div class="trip">' +
+        (loading ? '<p class="loading-note">Getting the next buses…</p>' : "") +
+        '<section class="step-card"><div class="step-label"><span>Step 1</span><h2>Get on here</h2></div>' +
+          stopHeading("65449", "School side · no road crossing") +
+          serviceBoard("34", "Towards Changi Airport", "65449") +
+        "</section>" +
+        '<section class="step-card"><div class="step-label"><span>Step 2</span><h2>Change bus here (same stop!)</h2></div>' +
+          '<p class="step-help">Stay on Bus 34, then get off and wait at the same stop for Bus 3. No road crossing.</p>' +
+          '<article class="option-card main"><p class="option-kicker">Main pick · Recommended</p>' +
+            stopHeading("65199", "6 stops on Bus 34, then 11 stops on Bus 3") +
+            '<p class="stop-clue warn">Look for the very long, unique bus stop. Super easy to spot — and make sure to get off here before Bus 34 continues down the expressway!</p>' +
+            serviceBoard("3", "Towards Tampines Int", "65199") +
+          "</article>" +
+          '<article class="option-card alt"><p class="option-kicker">Alternative · 1 stop earlier</p>' +
+            stopHeading("65079", "5 stops on Bus 34, then 12 stops on Bus 3") +
+            serviceBoard("3", "Towards Tampines Int", "65079") +
+          "</article>" +
+        "</section>" +
+        '<section class="step-card"><div class="step-label"><span>Step 3</span><h2>Get off here</h2></div>' +
+          stopHeading("77379", "Right in front of Blk 586") +
+          serviceBoard("3", "Bus 3 arriving near home", "77379") +
+        "</section></div>";
+    }
+
+    function render() {
+      document.getElementById("now-clock").textContent = formatNowClock(new Date(nowMs));
+      document.getElementById("tab-school").className = direction === "school" ? "active" : "";
+      document.getElementById("tab-home").className = direction === "home" ? "active" : "";
+      document.getElementById("tab-school").setAttribute("aria-selected", direction === "school");
+      document.getElementById("tab-home").setAttribute("aria-selected", direction === "home");
+      document.getElementById("updated").textContent = updatedAt
+        ? "Updated " + formatUpdated(updatedAt) + " SGT"
+        : (loading ? "Loading live times…" : "Waiting for times");
+      const refresh = document.getElementById("refresh");
+      refresh.disabled = refreshing;
+      refresh.textContent = refreshing ? "Refreshing…" : "Refresh";
+      const errorEl = document.getElementById("error");
+      errorEl.hidden = !error;
+      errorEl.textContent = error || "";
+      const failed = Object.values(stops).filter((s) => !s.ok).length;
+      document.getElementById("warn").hidden = !(!error && failed > 0);
+      document.getElementById("trip").innerHTML = direction === "school" ? schoolTrip() : homeTrip();
+    }
+
+    async function load(isManual) {
+      if (isManual) refreshing = true;
+      render();
+      try {
+        const entries = await Promise.all(ALL.map(async (code) => [code, await fetchStop(code)]));
+        stops = Object.fromEntries(entries);
+        const anyOk = Object.values(stops).some((s) => s.ok);
+        if (!anyOk) throw new Error("none");
+        updatedAt = new Date();
+        error = null;
+      } catch (err) {
+        error = "Could not refresh bus times. Check your connection and try again.";
+      } finally {
+        loading = false;
+        refreshing = false;
+        render();
+      }
+    }
+
+    document.getElementById("tab-school").addEventListener("click", () => {
+      manual = true;
+      direction = "school";
+      render();
+    });
+    document.getElementById("tab-home").addEventListener("click", () => {
+      manual = true;
+      direction = "home";
+      render();
+    });
+    document.getElementById("refresh").addEventListener("click", () => load(true));
+
+    load(false);
+    setInterval(() => load(false), REFRESH_MS);
+    setInterval(() => { nowMs = Date.now(); render(); }, 1000);
+    setInterval(() => {
+      if (!manual) {
+        direction = defaultDirection();
+        render();
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
